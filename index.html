@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d4ed8">
+<title>GMAO VALPARC</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root{--p:#1d4ed8;--pd:#1e3a8a;--pl:#dbeafe;--bg:#f0f2f5;--su:#fff;--s2:#f8f9fb;--bd:#e2e6ea;--tx:#1a1d23;--mu:#6b7280;--gn:#16a34a;--gl:#dcfce7;--rd:#dc2626;--rl:#fee2e2;--yw:#d97706;--yl:#fef3c7;--pu:#7c3aed;--tl:#0d9488;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--fn:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;margin:0;padding:0}
+html,body{font-family:var(--fn);background:var(--bg);color:var(--tx);height:100%;overflow:hidden}
+input,select,textarea{font-size:16px!important;font-family:var(--fn)}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:var(--st)}
+.topbar{height:56px;background:var(--p);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;box-shadow:0 2px 10px rgba(29,78,216,.3)}
+.tb-logo{width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tb-ttl{flex:1;min-width:0}
+.tb-ttl strong{display:block;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-ttl span{display:block;font-size:10px;color:rgba(255,255,255,.75)}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(var(--sb)+68px)}
+.page{display:none;padding:12px;animation:pi .2s ease}.page.active{display:block}
+@keyframes pi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bnav{height:calc(60px+var(--sb));padding-bottom:var(--sb);background:#fff;border-top:1px solid var(--bd);display:flex;align-items:stretch;flex-shrink:0;box-shadow:0 -3px 16px rgba(0,0,0,.08)}
+.nt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;color:var(--mu);position:relative;padding:0}
+.nt.active{color:var(--p)}.nt-bar{position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--p);border-radius:0 0 3px 3px;display:none}.nt.active .nt-bar{display:block}
+.nt-ic{font-size:22px;line-height:1}.nt-lb{font-size:10px;font-weight:600}
+.nt-dot{position:absolute;top:6px;right:calc(50% - 15px);width:8px;height:8px;background:var(--rd);border-radius:50%;border:2px solid #fff;display:none}.nt-dot.on{display:block}
+.nc{flex:none;width:64px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;border:none}
+.nc-btn{width:52px;height:52px;background:linear-gradient(135deg,var(--p),#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 4px 14px rgba(29,78,216,.4);margin-top:-14px;border:3px solid #fff}
+.nc-btn:active{transform:scale(.9)}
+.card{background:var(--su);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;margin-bottom:10px}
+.card-h{padding:13px 14px 9px;display:flex;align-items:center;justify-content:space-between}.card-h strong{font-size:14px}
+.card-b{padding:0 14px 13px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.kcard{background:var(--su);border-radius:11px;padding:13px;box-shadow:0 2px 10px rgba(0,0,0,.07);position:relative;overflow:hidden}
+.kcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--p))}
+.kv{font-size:28px;font-weight:800;color:var(--kc,var(--p));line-height:1}.kv small{font-size:14px}
+.kl{font-size:11px;color:var(--mu);margin-top:4px;font-weight:500}
+.ki{font-size:19px;margin-bottom:5px}
+.bstat{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.bstat:last-child{border-bottom:none}
+.bstat-lbl{font-size:12px;font-weight:600;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bstat-bar{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden}
+.bstat-fill{height:100%;border-radius:3px}.bstat-n{font-size:12px;font-weight:700;min-width:22px;text-align:right}
+.jcard{background:var(--su);border-radius:11px;padding:12px 13px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;border-left:4px solid transparent}
+.jcard:active{background:var(--s2)}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;white-space:nowrap}
+.bp{background:var(--rl);color:var(--rd)}.bpv{background:var(--gl);color:var(--gn)}.bot{background:var(--yl);color:var(--yw)}.bo{background:var(--s2);color:var(--mu)}
+.bclos{background:var(--gl);color:var(--gn)}.bfini{background:var(--pl);color:var(--p)}.bsuiv{background:var(--yl);color:var(--yw)}.bnok{background:var(--rl);color:var(--rd)}.benc{background:var(--pl);color:var(--p)}
+.fg{margin-bottom:10px}.fl{font-size:12px;font-weight:600;color:var(--mu);margin-bottom:5px;display:block}
+.fc{width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;font-size:16px!important;color:var(--tx);background:#fff;outline:none;-webkit-appearance:none}
+.fc:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+textarea.fc{resize:none;min-height:78px;line-height:1.5}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fsec{padding:13px 13px 0}.fsec-ttl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--p);margin-bottom:9px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.chip{padding:7px 11px;border-radius:20px;border:1.5px solid var(--bd);background:#fff;font-size:12px;font-weight:600;color:var(--mu);cursor:pointer;white-space:nowrap;user-select:none}
+.chip:active{transform:scale(.94)}.chip.on{background:var(--p);color:#fff;border-color:var(--p)}.chip.on2{background:var(--tl);color:#fff;border-color:var(--tl)}
+.brc{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.brc-hd{padding:11px 14px;background:#dcfce7;font-size:13px;font-weight:700;color:#15803d;display:flex;align-items:center;justify-content:space-between}
+.brc-cnt{background:#fff;color:#15803d;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:800}
+.brc-row{display:flex;align-items:center;gap:11px;padding:14px;border-bottom:1px solid #d1fae5;cursor:pointer;min-height:54px;user-select:none}
+.brc-row:last-of-type{border-bottom:none}.brc-row:active{background:#e7fef0}
+.brc-box{width:26px;height:26px;border:2px solid #16a34a;border-radius:7px;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;transition:all .2s}
+.brc-row.on .brc-box{background:#16a34a;color:#fff}
+.brc-lbl{font-size:14px;font-weight:500;color:#166534;flex:1;line-height:1.4}
+.brc-sum{padding:9px 14px;font-size:12px;font-weight:700;text-align:center}
+.pdrop{position:absolute;top:calc(100%+3px);left:0;right:0;background:#fff;border:1.5px solid var(--p);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:200;max-height:280px;overflow-y:auto;display:none}
+.popt{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--bd);cursor:pointer}
+.popt:last-child{border-bottom:none}.popt:active{background:var(--pl)}
+.ptag{display:flex;align-items:center;gap:7px;padding:9px 11px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;margin-top:6px;font-size:13px}
+.scard{background:var(--su);border-radius:11px;padding:12px 13px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:10px}
+.loc-tag{background:#eff6ff;color:var(--p);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.sh-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:flex-end}
+.sh-bg.on{display:flex}
+.sh{background:#fff;border-radius:16px 16px 0 0;width:100%;max-height:94dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);padding-bottom:var(--sb)}
+.sh-bg.on .sh{transform:none}
+.sh-hdl{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.sh-hd{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);flex-shrink:0}
+.sh-ttl{font-size:16px;font-weight:700}
+.sh-cls{width:28px;height:28px;background:var(--s2);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.sh-bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px}
+.sh-ft{padding:11px 13px;border-top:1px solid var(--bd);display:flex;gap:7px;flex-shrink:0;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 15px;border-radius:10px;border:1.5px solid var(--bd);background:#fff;color:var(--tx);font-family:var(--fn);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.96)}.btn-p{background:var(--p);color:#fff;border-color:var(--p)}.btn-p:active{background:var(--pd)}
+.btn-full{width:100%;padding:14px;font-size:15px;border-radius:12px}.btn-sm{padding:7px 11px;font-size:12px;border-radius:8px}
+.btn-rd{background:var(--rd);color:#fff;border-color:var(--rd)}.btn-gn{background:var(--gn);color:#fff;border-color:var(--gn)}
+.qty-wrap{display:flex;align-items:center;gap:14px;justify-content:center;padding:18px 0}
+.qty-btn{width:50px;height:50px;border-radius:50%;border:2px solid var(--bd);background:#fff;font-size:26px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none}
+.qty-btn:active{background:var(--s2);transform:scale(.9)}
+.qty-in{width:86px;text-align:center;font-size:30px;font-weight:800;border:2px solid var(--bd);border-radius:12px;padding:7px;outline:none;font-family:var(--fn)}
+.qty-in:focus{border-color:var(--p)}
+.sbar{background:#fff;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:10px}
+.sbar input{flex:1;border:none;outline:none;font-size:16px!important;background:transparent;color:var(--tx)}
+.sbar-x{background:none;border:none;color:#9ca3af;font-size:17px;cursor:pointer;padding:0;line-height:1}
+.sec-hd{padding:2px 0 10px;display:flex;align-items:center;justify-content:space-between}
+.sec-ttl{font-size:20px;font-weight:800;letter-spacing:-.3px}.sec-sub{font-size:12px;color:var(--mu);margin-top:2px}
+.drow{display:flex;gap:7px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}.drow:last-child{border-bottom:none}
+.dlbl{font-size:11px;font-weight:700;color:var(--mu);min-width:100px;text-transform:uppercase;flex-shrink:0;padding-top:1px}
+.dval{font-size:13px;flex:1;word-break:break-word;white-space:pre-wrap;line-height:1.5}
+.login{position:fixed;inset:0;z-index:9999;background:linear-gradient(155deg,#1e3a8a,#1d4ed8);display:flex;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px+var(--st));padding-bottom:calc(20px+var(--sb))}
+.login-card{background:#fff;border-radius:22px;padding:28px 20px 24px;width:100%;max-width:360px;box-shadow:0 20px 56px rgba(0,0,0,.3)}
+.toast-c{position:fixed;top:calc(var(--st)+62px);left:12px;right:12px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:rgba(26,29,35,.95);color:#fff;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.2);animation:tin .25s ease;pointer-events:auto}
+.toast.ok{border-left:4px solid var(--gn)}.toast.er{border-left:4px solid var(--rd)}.toast.nfo{border-left:4px solid var(--p)}
+@keyframes tin{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.pin-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;display:none;align-items:flex-end}.pin-bg.on{display:flex}
+.pin-sh{background:#fff;border-radius:22px 22px 0 0;padding:24px 20px;padding-bottom:calc(24px+var(--sb));width:100%;text-align:center;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.pin-bg.on .pin-sh{transform:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div class="login" id="loginScreen">
+<div class="login-card">
+<div style="text-align:center;margin-bottom:20px">
+<div style="width:68px;height:68px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 20px rgba(29,78,216,.32);margin-bottom:10px">🔧</div>
+<div style="font-size:22px;font-weight:800">GMAO VALPARC</div>
+<div style="font-size:13px;color:#6b7280;margin-top:3px">Gestion Maintenance</div>
+</div>
+<div style="margin-bottom:13px"><label style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:6px">Profil</label>
+<select class="fc" id="loginUser">
+<option value="">-- Selectionner votre profil --</option>
+<option value="SUPERVISEUR">🔑 SUPERVISEUR</option>
+<option value="JL">👷 JL - Technicien senior</option>
+<option value="JD">👷 JD - Technicien</option>
+<option value="LM">👷 LM - Technicien</option>
+<option value="FA">👷 FA - Technicien</option>
+<option value="AL">👷 AL - Technicien</option>
+<option value="JLH">👷 JLH - Technicien specialise</option>
+<option value="ME">👷 ME - Responsable maintenance</option>
+<option value="CM">👷 CM - Technicien</option>
+</select>
+</div>
+<div style="margin-bottom:13px"><label style="font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:6px">Mot de passe</label>
+<input class="fc" type="password" id="loginPass" placeholder="........" onkeydown="if(event.key==='Enter')doLogin()">
+</div>
+<div id="loginErr" style="display:none;background:#fee2e2;color:#dc2626;font-size:13px;font-weight:600;text-align:center;padding:9px;border-radius:8px;margin-bottom:12px"></div>
+<button class="btn btn-p btn-full" onclick="doLogin()">🔓 Se connecter</button>
+<div style="text-align:center;margin-top:14px;font-size:11px;color:#6b7280;line-height:1.6">Defaut : code en minuscules - Superviseur : 1234</div>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appShell" style="display:none">
+<div class="topbar">
+<div class="tb-logo">🔧</div>
+<div class="tb-ttl"><strong id="topTitle">Tableau de bord</strong><span id="topSub">GMAO VALPARC</span></div>
+</div>
+<div class="content" id="mainContent">
+
+<!-- DASHBOARD -->
+<div class="page active" id="pgDash">
+<div class="sec-hd"><div><div class="sec-ttl">Tableau de bord</div><div class="sec-sub" id="dashSub">Vue d'ensemble</div></div></div>
+<div class="kgrid" id="dashKpis"></div>
+<div class="card"><div class="card-h"><strong>🔴 Top pannes par machine</strong></div><div class="card-b" id="dashTop"></div></div>
+<div class="card"><div class="card-h"><strong>🕐 Dernieres interventions</strong><button class="btn btn-sm" onclick="goPage('journal')">Tout</button></div><div id="dashRecent"></div></div>
+</div>
+
+<!-- JOURNAL -->
+<div class="page" id="pgJournal">
+<div class="sec-hd"><div><div class="sec-ttl">Journal</div><div class="sec-sub" id="jSub">-</div></div>
+<button class="btn btn-sm" onclick="exportJournal()">📤</button></div>
+<div class="sbar"><span style="color:#9ca3af">🔍</span><input id="jSearch" placeholder="ID, machine, symptome..." oninput="filterJ()"><button class="sbar-x" onclick="document.getElementById('jSearch').value='';filterJ()">x</button></div>
+<div id="jList"></div>
+<div id="jMore" style="display:none;text-align:center;padding:8px"><button class="btn btn-sm" style="width:100%" onclick="jLoadMore()">Charger plus...</button></div>
+</div>
+
+<!-- NOUVELLE INTERVENTION -->
+<div class="page" id="pgNI">
+<div class="sec-hd"><div><div class="sec-ttl">Nouvelle intervention</div></div></div>
+<div class="card" style="margin-bottom:10px"><div class="fsec"><div class="fsec-ttl">Ou et Quand</div>
+<div class="frow"><div class="fg"><label class="fl">Date *</label><input type="date" class="fc" id="niDate"></div><div class="fg"><label class="fl">Machine *</label><select class="fc" id="niMachine" onchange="updSSE()"><option value="">-- Choisir --</option></select></div></div>
+<div class="fg"><label class="fl">Sous-ensemble</label><select class="fc" id="niSSE"><option value="">--</option></select></div>
+<div class="fg"><label class="fl">Poste</label><select class="fc" id="niPoste"><option>MATIN</option><option>APRES-MIDI</option><option>NUIT</option><option>JOURNEE</option></select></div>
+</div></div>
+<div class="card" style="margin-bottom:10px"><div class="fsec"><div class="fsec-ttl">Type intervention</div>
+<div class="fg"><select class="fc" id="niType"><option>PANNE</option><option>MAINTENANCE PREVENTIVE</option><option>ORDRE DE TRAVAIL</option><option>CHANGEMENT FORMAT</option><option>AMELIORATION</option><option>SECURITE</option><option>REGLAGE</option><option>AFFUTAGE</option><option>1ST LEVEL</option><option>DIVERS</option></select></div>
+<div class="fg"><label class="fl">Format produit</label><input type="text" class="fc" id="niFmt" placeholder="ex: 1KG"></div>
+</div></div>
+<div class="card" style="margin-bottom:10px"><div class="fsec"><div class="fsec-ttl">Description</div>
+<div class="fg"><label class="fl">Symptomes / Cause *</label><textarea class="fc" id="niSym" rows="3" placeholder="Decrire le probleme..."></textarea></div>
+<div class="fg"><label class="fl">Compte-rendu</label><textarea class="fc" id="niCR" rows="3" placeholder="Actions realisees..."></textarea></div>
+<div class="frow"><div class="fg"><label class="fl">Technicien *</label><select class="fc" id="niTech"><option value="">-- Choisir --</option></select></div>
+<div class="fg"><label class="fl">Duree (min)</label><input type="number" class="fc" id="niDur" min="0" step="5" placeholder="0"></div></div>
+</div></div>
+<div class="card" style="margin-bottom:10px"><div class="fsec"><div class="fsec-ttl">Pieces sorties du stock</div>
+<button class="btn" style="width:100%;text-align:left;color:#9ca3af;font-weight:500;padding:12px;margin-bottom:6px" onclick="openPSearch('ni')">🔍 Rechercher une piece dans le stock...</button>
+<div id="niPList"></div><div id="niPAlerts"></div>
+</div></div>
+<div class="brc"><div class="brc-hd"><span>BRC Checklist</span><span class="brc-cnt" id="brcCnt">0/4</span></div>
+<div class="brc-row" id="bw1" onclick="togBRC('bw1')"><div class="brc-box">&#10003;</div><span class="brc-lbl">🔧 Outils retires et ranges</span></div>
+<div class="brc-row" id="bw2" onclick="togBRC('bw2')"><div class="brc-box">&#10003;</div><span class="brc-lbl">🧹 Machine et zone propres</span></div>
+<div class="brc-row" id="bw3" onclick="togBRC('bw3')"><div class="brc-box">&#10003;</div><span class="brc-lbl">🚫 Aucun corps etranger laisse</span></div>
+<div class="brc-row" id="bw4" onclick="togBRC('bw4')"><div class="brc-box">&#10003;</div><span class="brc-lbl">🔒 Protections remises en place</span></div>
+<div class="brc-sum" id="brcSum" style="background:#fef3c7;color:#92400e">0/4 verification effectuee</div>
+</div>
+<div class="card" style="margin-bottom:16px"><div class="fsec"><div class="fsec-ttl">Cloture</div>
+<div class="frow"><div class="fg"><label class="fl">Etat</label><select class="fc" id="niEtat"><option value="EN COURS">EN COURS</option><option value="FINI">FINI</option><option value="A SUIVRE">A SUIVRE</option><option value="CLOS">CLOS</option><option value="NOK">NOK</option></select></div>
+<div class="fg"><label class="fl">Criticite</label><select class="fc" id="niCrit"><option value="">--</option><option value="1">1 Mineure</option><option value="2">2 Moderee</option><option value="3">3 Serieuse</option><option value="4">4 Critique</option><option value="5">5 Majeure</option></select></div></div>
+</div>
+<div style="padding:0 12px 12px;display:flex;gap:8px"><button class="btn" style="flex:1" onclick="resetNI()">Effacer</button><button class="btn btn-p" style="flex:2" onclick="saveNI()">💾 Enregistrer</button></div>
+</div>
+</div>
+
+<!-- STOCK -->
+<div class="page" id="pgStock">
+<div class="sec-hd"><div><div class="sec-ttl">Stock pieces</div><div class="sec-sub" id="stSub">-</div></div>
+<div style="display:flex;gap:6px"><button class="btn btn-sm btn-p" onclick="openAddPiece()">+</button><button class="btn btn-sm" onclick="exportStock()">📤</button></div></div>
+<div class="kgrid" id="stKpis"></div>
+<div class="sbar"><span style="color:#9ca3af">🔍</span><input id="stSearch" placeholder="Reference, designation, localisation..." oninput="filterStock()"><button class="sbar-x" onclick="document.getElementById('stSearch').value='';filterStock()">x</button></div>
+<div id="stList"></div>
+</div>
+
+<!-- MENU -->
+<div class="page" id="pgMenu">
+<div class="sec-hd"><div class="sec-ttl">Menu</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+<div onclick="exportFull()" style="background:#fff;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #e2e6ea"><div style="font-size:28px;margin-bottom:6px">💾</div><div style="font-size:13px;font-weight:700">Sauvegarde</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Export JSON</div></div>
+<div onclick="removeDupes()" style="background:#fff;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #e2e6ea"><div style="font-size:28px;margin-bottom:6px">🧹</div><div style="font-size:13px;font-weight:700">Dedoublonner</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Nettoyer journal</div></div>
+<div id="miTech" style="display:none;background:#fff;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #dbeafe" onclick="goPage('tech')"><div style="font-size:28px;margin-bottom:6px">👷</div><div style="font-size:13px;font-weight:700">Techniciens</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Gestion equipe</div></div>
+<div id="miPW" style="display:none;background:#fff;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #ede9fe" onclick="goPage('pw')"><div style="font-size:28px;margin-bottom:6px">🔐</div><div style="font-size:13px;font-weight:700">Mots de passe</div><div style="font-size:11px;color:#6b7280;margin-top:2px">Administration</div></div>
+<div onclick="doLogout()" style="background:#fff;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1.5px solid #fee2e2"><div style="font-size:28px;margin-bottom:6px">🚪</div><div style="font-size:13px;font-weight:700">Deconnexion</div></div>
+</div>
+</div>
+
+<div class="page" id="pgTech">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><button class="btn btn-sm" onclick="goPage('menu')">← Menu</button><div class="sec-ttl" style="flex:1">Techniciens</div><button class="btn btn-sm btn-p" onclick="showAddTech()">+ Ajouter</button></div>
+<div id="addTechForm" style="display:none;background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.07)">
+<div class="frow"><div class="fg"><label class="fl">Code *</label><input class="fc" type="text" id="tmCode" maxlength="10" placeholder="JL"></div><div class="fg"><label class="fl">Nom *</label><input class="fc" type="text" id="tmNom"></div></div>
+<div class="frow"><div class="fg"><label class="fl">Role</label><select class="fc" id="tmRole"><option>Technicien</option><option>Technicien senior</option><option>Technicien specialise</option><option>Responsable maintenance</option><option>Chef d equipe</option><option>Superviseur</option></select></div><div class="fg"><label class="fl">Statut</label><select class="fc" id="tmStatut"><option>Actif</option><option>Conge</option><option>Formation</option><option>Inactif</option></select></div></div>
+<div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="hideAddTech()">Annuler</button><button class="btn btn-p" style="flex:1" onclick="saveTech()">Enregistrer</button></div>
+</div>
+<div id="techList"></div>
+</div>
+
+<div class="page" id="pgPW">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><button class="btn btn-sm" onclick="goPage('menu')">← Menu</button><div class="sec-ttl" style="flex:1">Mots de passe</div></div>
+<div style="background:#dbeafe;border-left:3px solid #1d4ed8;color:#1e3a8a;padding:10px 13px;border-radius:9px;font-size:13px;margin-bottom:12px">Defaut : code en minuscules - Superviseur : 1234</div>
+<div id="pwList"></div>
+</div>
+</div>
+
+<nav class="bnav">
+<button class="nt active" id="ntDash" onclick="goPage('dashboard')"><div class="nt-bar"></div><div class="nt-ic">📊</div><div class="nt-lb">Bord</div></button>
+<button class="nt" id="ntJournal" onclick="goPage('journal')"><div class="nt-bar"></div><div class="nt-dot" id="dotJ"></div><div class="nt-ic">📋</div><div class="nt-lb">Journal</div></button>
+<button class="nc" onclick="goPage('nouvelle')"><div class="nc-btn">➕</div></button>
+<button class="nt" id="ntStock" onclick="goPage('stock')"><div class="nt-bar"></div><div class="nt-dot" id="dotS"></div><div class="nt-ic">📦</div><div class="nt-lb">Stock</div></button>
+<button class="nt" id="ntMenu" onclick="goPage('menu')"><div class="nt-bar"></div><div class="nt-ic">☰</div><div class="nt-lb">Menu</div></button>
+</nav>
+</div>
+
+<!-- DETAIL SHEET -->
+<div class="sh-bg" id="shDetail"><div class="sh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl" id="shDetTtl">Detail</div><button class="sh-cls" onclick="closeSh('shDetail')">x</button></div><div class="sh-bd" id="shDetBd"></div><div class="sh-ft"><button class="btn" onclick="closeSh('shDetail')">Fermer</button><button class="btn btn-p" id="shDetEdit">✏️ Modifier</button></div></div></div>
+
+<!-- EDIT SHEET -->
+<div class="sh-bg" id="shEdit"><div class="sh" style="max-height:95dvh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl">Modifier</div><button class="sh-cls" onclick="closeSh('shEdit')">x</button></div><div class="sh-bd" id="shEdBd"></div><div class="sh-ft"><button class="btn" onclick="closeSh('shEdit')">Annuler</button><button class="btn btn-p" onclick="saveEdit()">💾 Sauvegarder</button></div></div></div>
+
+<!-- QTY SHEET -->
+<div class="sh-bg" id="shQty"><div class="sh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl">Sortir du stock</div><button class="sh-cls" onclick="closeSh('shQty')">x</button></div><div class="sh-bd">
+<div style="background:#f8f9fb;border-radius:12px;padding:13px;margin-bottom:12px"><div style="font-size:15px;font-weight:800;color:#1d4ed8" id="qpRef"></div><div style="font-size:14px;margin-top:3px" id="qpNm"></div><div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:5px" id="qpLoc"></div><div style="font-size:12px;color:#6b7280;margin-top:3px" id="qpSt"></div></div>
+<div class="qty-wrap"><button class="qty-btn" onclick="qtyAdj(-1)">-</button><input type="number" class="qty-in" id="qtyVal" value="1" min="1" oninput="qtyWarn()"><button class="qty-btn" onclick="qtyAdj(1)">+</button></div>
+<div id="qtyW"></div>
+</div><div class="sh-ft"><button class="btn" onclick="closeSh('shQty')">Annuler</button><button class="btn btn-p" onclick="qtyConfirm()">Ajouter</button></div></div></div>
+
+<!-- PIECE SHEET -->
+<div class="sh-bg" id="shPiece"><div class="sh" style="max-height:95dvh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl" id="shPcTtl">Ajouter une piece</div><button class="sh-cls" onclick="closeSh('shPiece')">x</button></div><div class="sh-bd">
+<div class="frow"><div class="fg"><label class="fl">Reference *</label><input class="fc" type="text" id="spRef"></div><div class="fg"><label class="fl">Machine</label><select class="fc" id="spMa"><option value="">--</option></select></div></div>
+<div class="fg"><label class="fl">Designation *</label><input class="fc" type="text" id="spNm"></div>
+<div class="frow"><div class="fg"><label class="fl">Stock</label><input class="fc" type="number" id="spQ" value="0" min="0"></div><div class="fg"><label class="fl">Min.</label><input class="fc" type="number" id="spQm" value="1" min="0"></div></div>
+<div class="frow"><div class="fg"><label class="fl">Localisation</label><input class="fc" type="text" id="spLoc" placeholder="Armoire A1"></div><div class="fg"><label class="fl">Casier</label><input class="fc" type="text" id="spCas" placeholder="Tiroir V1"></div></div>
+<div class="frow"><div class="fg"><label class="fl">Prix (EUR)</label><input class="fc" type="number" id="spPr" min="0" step="0.01"></div><div class="fg"><label class="fl">Fournisseur</label><input class="fc" type="text" id="spFo"></div></div>
+</div><div class="sh-ft"><button class="btn" onclick="closeSh('shPiece')">Annuler</button><button class="btn btn-p" onclick="savePiece()">💾 Enregistrer</button></div></div></div>
+
+<!-- PIECE SEARCH SHEET -->
+<div class="sh-bg" id="shPSearch"><div class="sh" style="max-height:88dvh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl">📦 Rechercher une piece</div><button class="sh-cls" onclick="closeSh('shPSearch')">x</button></div>
+<div style="padding:10px 13px;border-bottom:1px solid #e2e6ea;position:sticky;top:0;background:#fff;z-index:2"><input class="fc" type="text" id="pSheetSearch" placeholder="Reference, designation, localisation..." oninput="searchPSheet(this.value)" autocomplete="off"></div>
+<div class="sh-bd" id="pSheetResults" style="padding:0"><div style="text-align:center;padding:40px;color:#6b7280">Tapez pour rechercher dans le stock</div></div>
+</div></div>
+
+<!-- MOUVEMENT SHEET -->
+<div class="sh-bg" id="shMouv"><div class="sh"><div class="sh-hdl"></div><div class="sh-hd"><div class="sh-ttl" id="shMvTtl">Mouvement stock</div><button class="sh-cls" onclick="closeSh('shMouv')">x</button></div><div class="sh-bd">
+<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" id="mvIn" onclick="setMvT('in')" style="flex:1;background:#dcfce7;border-color:#16a34a;color:#16a34a">Entree +</button><button class="btn" id="mvOut" onclick="setMvT('out')" style="flex:1">Sortie -</button></div>
+<input type="hidden" id="mvType" value="in">
+<div class="qty-wrap"><button class="qty-btn" onclick="mvAdj(-1)">-</button><input type="number" class="qty-in" id="mvQte" value="1" min="1"><button class="qty-btn" onclick="mvAdj(1)">+</button></div>
+<div class="fg"><label class="fl">Motif</label><input class="fc" type="text" id="mvMotif" placeholder="INT-XXXX..."></div>
+</div><div class="sh-ft"><button class="btn" onclick="closeSh('shMouv')">Annuler</button><button class="btn btn-p" onclick="saveMouv()">Valider</button></div></div></div>
+
+<div id="toasts" class="toast-c"></div>
+
+<script>
+// ===== DATA =====
+var MOIS = ['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+var TC = {PANNE:'#dc2626','MAINTENANCE PREVENTIVE':'#16a34a','ORDRE DE TRAVAIL':'#d97706','CHANGEMENT FORMAT':'#7c3aed',AMELIORATION:'#0d9488',SECURITE:'#be123c',REGLAGE:'#6b7280','1ST LEVEL':'#0891b2',DIVERS:'#6b7280',AFFUTAGE:'#ea580c'};
+var INIT_MACHINES = [{id:'FFFORMEUSE',nom:'FF Formeuse',ligne:'FF'},{id:'FFFINITION',nom:'FF Finition',ligne:'FF'},{id:'D95FORMEUSE',nom:'D95 Formeuse',ligne:'95sq'},{id:'D95FINITION',nom:'D95 Finition',ligne:'95sq'},{id:'D99SPIRALEUSE',nom:'D99 Spiraleuse',ligne:'D99'},{id:'D99FINITION',nom:'D99 Finition',ligne:'D99'},{id:'D73SPIRALEUSE',nom:'D73 Spiraleuse',ligne:'D73'},{id:'D73FINITION',nom:'D73 Finition',ligne:'D73'},{id:'D60SPIRALEUSE',nom:'D60 Spiraleuse',ligne:'D60'},{id:'D60FINITION',nom:'D60 Finition',ligne:'D60'},{id:'CMAF',nom:'CMAF',ligne:'CMAF'},{id:'Compresseur',nom:'Compresseur',ligne:'Util'},{id:'Batiment',nom:'Batiment',ligne:'Gen'},{id:'Palettiseur',nom:'Palettiseur',ligne:'Gen'}];
+var INIT_TECHS = [{id:'JL',nom:'JL',role:'Technicien senior'},{id:'JD',nom:'JD',role:'Technicien'},{id:'LM',nom:'LM',role:'Technicien'},{id:'FA',nom:'FA',role:'Technicien'},{id:'AL',nom:'AL',role:'Technicien'},{id:'JLH',nom:'JLH',role:'Technicien specialise'},{id:'ME',nom:'ME',role:'Responsable maintenance'},{id:'CM',nom:'CM',role:'Technicien'}];
+var INIT_STOCK = [{id:'PH-001',ref:'RES-205',designation:'Resistance scellage 205',machine:'FFFINITION',qte:5,qte_min:2,unite:'pce',prix:120,fournisseur:'ELEC-PLUS',localisation:'Armoire A1',casier:'A1-3'},{id:'PH-002',ref:'CAP-95',designation:'Capteur inductif D95',machine:'D95FORMEUSE',qte:8,qte_min:3,unite:'pce',prix:90,fournisseur:'CAPTEC',localisation:'Armoire A2',casier:'A2-1'},{id:'PH-003',ref:'COUR-FF',designation:'Courroie traction FF',machine:'FFFORMEUSE',qte:3,qte_min:1,unite:'pce',prix:145,fournisseur:'TRANSMEC',localisation:'Rack B1',casier:''},{id:'PH-004',ref:'JOINT-D99',designation:'Joint RSV D99',machine:'D99SPIRALEUSE',qte:12,qte_min:4,unite:'pce',prix:35,fournisseur:'FLUIDTECH',localisation:'Armoire A3',casier:'A3-2'},{id:'PH-005',ref:'FEUTR-D95',designation:'Feutrine scellage D95',machine:'D95FINITION',qte:2,qte_min:3,unite:'m',prix:18,fournisseur:'TEXTIL',localisation:'Armoire A2',casier:'A2-4'},{id:'PH-006',ref:'MOT-D73',designation:'Moteur ourlage D73',machine:'D73FINITION',qte:1,qte_min:1,unite:'pce',prix:580,fournisseur:'MOTEC',localisation:'Rack B2',casier:''}];
+var INIT_SSE = {'D95FORMEUSE':['95_Chariot de coupe','95_Elevateur','95_Encolleurs MP','95_Rouleau Sous Vide','95_Couteaux'],'D95FINITION':['95_Module scellage','95_Ourlage','95_Predecoupe','95_Preourlage'],'D73SPIRALEUSE':['D73_Chariot de coupe','D73_Couteaux','D73_Encolleurs MP','D73_Rouleau Sous Vide'],'D73FINITION':['D73_Module scellage','D73_Ourlage','D73_Intro boite scellage'],'D99SPIRALEUSE':['D99_Chariot de coupe','D99_Couteaux','D99_Encolleurs MP','D99_Rouleau Sous Vide','D99_Leisters'],'D99FINITION':['D99_Module scellage','D99_Ourlage','D99_Predecoupe'],'FFFINITION':['FF_Module scellage','FF_Ourlage','FF_Intro boite scellage','FF_Predecoupe'],'FFFORMEUSE':['FF_Chariot de coupe','FF_Conformateurs','FF_Courroie Traction','FF_Encolleurs MP']};
+
+// ===== STATE =====
+var DB = {journal:[],machines:[],techniciens:[],plans:[],stock:[],sse_map:{},users:{},mouvements:[]};
+var CU = null;
+var jFiltered = [];
+var jPage = 0;
+var niPieces = [];
+var curPieceId = null;
+var editId = null;
+var editPieceId = null;
+var mouvPieceId = null;
+var saveTimer = null;
+var TODAY = '2026-04-09';
+
+// ===== FIREBASE =====
+firebase.initializeApp({apiKey:'AIzaSyCh-caRxfJi0mG5Gt00yCyP8ri_qoCoVV4',authDomain:'gmao-valparc.firebaseapp.com',databaseURL:'https://gmao-valparc-default-rtdb.europe-west1.firebasedatabase.app',projectId:'gmao-valparc',storageBucket:'gmao-valparc.firebasestorage.app',messagingSenderId:'54789739987',appId:'1:54789739987:web:421af5eeaf88a60eb94b26'});
+var fbDB = firebase.database();
+var dbRef = fbDB.ref('gmao');
+
+function fixArrays(d) {
+  var keys = ['journal','machines','techniciens','plans','stock'];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (d[k] && !Array.isArray(d[k])) d[k] = Object.values(d[k]);
+  }
+  return d;
+}
+
+function loadDefaults() {
+  DB.machines = JSON.parse(JSON.stringify(INIT_MACHINES));
+  DB.techniciens = JSON.parse(JSON.stringify(INIT_TECHS));
+  DB.stock = JSON.parse(JSON.stringify(INIT_STOCK));
+  DB.sse_map = JSON.parse(JSON.stringify(INIT_SSE));
+  DB.journal = [];
+  DB.plans = [];
+}
+
+function saveDB() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function() { dbRef.set(DB).catch(function() { toast('Erreur sauvegarde','er'); }); }, 700);
+}
+
+// ===== AUTH =====
+function ensureUsers() {
+  if (!DB.users) DB.users = {};
+  if (!DB.users['SUPERVISEUR']) DB.users['SUPERVISEUR'] = {password:'1234',role:'supervisor',nom:'Superviseur'};
+  for (var i = 0; i < DB.techniciens.length; i++) {
+    var t = DB.techniciens[i];
+    if (!DB.users[t.id]) DB.users[t.id] = {password:t.id.toLowerCase(),role:'technicien',nom:t.nom || t.id};
+  }
+}
+
+function doLogin() {
+  var uid = document.getElementById('loginUser').value;
+  var pw = document.getElementById('loginPass').value;
+  var errEl = document.getElementById('loginErr');
+  if (!uid) { errEl.textContent = 'Selectionnez votre profil'; errEl.style.display = 'block'; return; }
+  uid = uid.toUpperCase();
+  ensureUsers();
+  var user = DB.users[uid];
+  if (user && user.password === pw) {
+    CU = {id: uid, role: user.role, nom: user.nom || uid};
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    goPage('dashboard');
+    toast('Bienvenue ' + CU.nom + ' !', 'ok');
+  } else {
+    errEl.textContent = 'Identifiant ou mot de passe incorrect';
+    errEl.style.display = 'block';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass').focus();
+  }
+}
+
+function doLogout() {
+  if (!confirm('Se deconnecter ?')) return;
+  CU = null;
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+}
+
+// ===== TOAST =====
+function toast(msg, type) {
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || 'nfo');
+  var icons = {ok:'&#9989;',er:'&#10060;',nfo:'&#8505;&#65039;'};
+  el.innerHTML = (icons[type] || icons.nfo) + ' ' + msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(function() { el.remove(); }, 3000);
+}
+
+// ===== SHEETS =====
+function openSh(id) {
+  var el = document.getElementById(id);
+  el.style.display = 'flex';
+  requestAnimationFrame(function() { el.classList.add('on'); });
+}
+function closeSh(id) {
+  var el = document.getElementById(id);
+  el.classList.remove('on');
+  setTimeout(function() { el.style.display = 'none'; }, 320);
+}
+// Click overlay to close
+document.addEventListener('click', function(e) {
+  if (e.target.classList && e.target.classList.contains('sh-bg')) {
+    closeSh(e.target.id);
+  }
+});
+
+// ===== NAVIGATION =====
+var PAGE_MAP = {dashboard:'pgDash',journal:'pgJournal',nouvelle:'pgNI',stock:'pgStock',menu:'pgMenu',tech:'pgTech',pw:'pgPW'};
+var PAGE_TITLES = {dashboard:'Tableau de bord',journal:'Journal',nouvelle:'Nouvelle intervention',stock:'Stock pieces',menu:'Menu',tech:'Techniciens',pw:'Mots de passe'};
+var TAB_MAP = {dashboard:'ntDash',journal:'ntJournal',stock:'ntStock',menu:'ntMenu'};
+
+function goPage(pg) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  var target = document.getElementById(PAGE_MAP[pg]);
+  if (target) target.classList.add('active');
+  document.getElementById('topTitle').textContent = PAGE_TITLES[pg] || pg;
+  var tabs = ['ntDash','ntJournal','ntStock','ntMenu'];
+  for (var j = 0; j < tabs.length; j++) {
+    var tab = document.getElementById(tabs[j]);
+    if (tab) tab.classList.toggle('active', tabs[j] === TAB_MAP[pg]);
+  }
+  document.getElementById('mainContent').scrollTop = 0;
+  if (pg === 'dashboard') renderDash();
+  if (pg === 'journal') initJournal();
+  if (pg === 'nouvelle') initNI();
+  if (pg === 'stock') renderStock();
+  if (pg === 'tech') renderTech();
+  if (pg === 'pw') renderPW();
+  if (pg === 'menu' && CU && CU.role === 'supervisor') {
+    var mt = document.getElementById('miTech'); if (mt) mt.style.display = '';
+    var mp = document.getElementById('miPW'); if (mp) mp.style.display = '';
+  }
+}
+
+// ===== BADGES =====
+function tyBadge(t) {
+  var cls = {PANNE:'bp','MAINTENANCE PREVENTIVE':'bpv','ORDRE DE TRAVAIL':'bot'};
+  var lbl = {PANNE:'PANNE','MAINTENANCE PREVENTIVE':'PREV','ORDRE DE TRAVAIL':'OT','CHANGEMENT FORMAT':'FORMAT',AMELIORATION:'AMELIO',SECURITE:'SECU',REGLAGE:'REGLAGE','1ST LEVEL':'1ST LVL',DIVERS:'DIVERS',AFFUTAGE:'AFFUT'};
+  return '<span class="badge ' + (cls[t] || 'bo') + '">' + (lbl[t] || t || '-') + '</span>';
+}
+function etBadge(e) {
+  var cls = {CLOS:'bclos',FINI:'bfini','A SUIVRE':'bsuiv',NOK:'bnok','EN COURS':'benc'};
+  return '<span class="badge ' + (cls[e] || 'bo') + '">' + (e || '-') + '</span>';
+}
+function updBadges() {
+  var enc = 0;
+  for (var i = 0; i < DB.journal.length; i++) {
+    var e = DB.journal[i].etat;
+    if (e === 'EN COURS' || e === 'A SUIVRE' || e === 'FINI') enc++;
+  }
+  var dj = document.getElementById('dotJ');
+  if (dj) dj.classList.toggle('on', enc > 0);
+  var al = 0;
+  for (var j = 0; j < DB.stock.length; j++) {
+    if (DB.stock[j].qte <= DB.stock[j].qte_min) al++;
+  }
+  var ds = document.getElementById('dotS');
+  if (ds) ds.classList.toggle('on', al > 0);
+}
+
+// ===== POPULATE SELECTS =====
+function popSelects() {
+  var ids = ['niMachine','spMa'];
+  for (var s = 0; s < ids.length; s++) {
+    var sel = document.getElementById(ids[s]);
+    if (!sel) continue;
+    while (sel.options.length > 1) sel.remove(1);
+    for (var i = 0; i < DB.machines.length; i++) {
+      var o = document.createElement('option');
+      o.value = DB.machines[i].id;
+      o.textContent = DB.machines[i].nom;
+      sel.appendChild(o);
+    }
+  }
+  var techSel = document.getElementById('niTech');
+  if (techSel) {
+    while (techSel.options.length > 1) techSel.remove(1);
+    for (var k = 0; k < DB.techniciens.length; k++) {
+      var o2 = document.createElement('option');
+      o2.value = DB.techniciens[k].id;
+      o2.textContent = DB.techniciens[k].nom || DB.techniciens[k].id;
+      techSel.appendChild(o2);
+    }
+  }
+}
+
+function getMois(d) { return MOIS[new Date(d).getMonth()] || ''; }
+
+function updSSE() {
+  var m = document.getElementById('niMachine').value;
+  var sses = DB.sse_map[m] || [];
+  var sel = document.getElementById('niSSE');
+  sel.innerHTML = '<option value="">--</option>';
+  for (var i = 0; i < sses.length; i++) {
+    sel.innerHTML += '<option value="' + sses[i] + '">' + sses[i] + '</option>';
+  }
+}
+
+// ===== DASHBOARD =====
+function renderDash() {
+  var base = DB.journal;
+  var pannes = base.filter(function(j) { return j.type === 'PANNE'; });
+  var totDur = 0;
+  for (var i = 0; i < pannes.length; i++) totDur += (pannes[i].duree || 0);
+  var enc = base.filter(function(j) { return j.etat === 'EN COURS' || j.etat === 'A SUIVRE'; }).length;
+  var prev = base.filter(function(j) { return j.type === 'MAINTENANCE PREVENTIVE'; }).length;
+  document.getElementById('dashSub').textContent = base.length + ' interventions';
+  var kh = '';
+  kh += '<div class="kcard" style="--kc:#dc2626"><div class="ki">🔴</div><div class="kv">' + pannes.length + '</div><div class="kl">Pannes</div></div>';
+  kh += '<div class="kcard" style="--kc:#d97706"><div class="ki">⏱</div><div class="kv">' + Math.round(totDur / 60) + '<small>h</small></div><div class="kl">Temps arrets</div></div>';
+  kh += '<div class="kcard" style="--kc:#16a34a"><div class="ki">🔧</div><div class="kv">' + prev + '</div><div class="kl">Preventif</div></div>';
+  kh += '<div class="kcard" style="--kc:#7c3aed"><div class="ki">⚠️</div><div class="kv">' + enc + '</div><div class="kl">En cours</div></div>';
+  document.getElementById('dashKpis').innerHTML = kh;
+  // Top pannes
+  var bym = {};
+  for (var p = 0; p < pannes.length; p++) { bym[pannes[p].machine] = (bym[pannes[p].machine] || 0) + 1; }
+  var entries = Object.keys(bym).map(function(k) { return [k, bym[k]]; }).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 6);
+  var mx = entries.length > 0 ? entries[0][1] : 1;
+  var th = '';
+  for (var e = 0; e < entries.length; e++) {
+    th += '<div class="bstat"><span class="bstat-lbl">' + entries[e][0] + '</span><div class="bstat-bar"><div class="bstat-fill" style="width:' + Math.round(entries[e][1] / mx * 100) + '%;background:#dc2626"></div></div><span class="bstat-n" style="color:#dc2626">' + entries[e][1] + '</span></div>';
+  }
+  document.getElementById('dashTop').innerHTML = th || '<div style="padding:16px;text-align:center;color:#6b7280">Aucune panne</div>';
+  // Recent
+  var recent = base.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }).slice(0, 6);
+  var rh = '';
+  for (var r = 0; r < recent.length; r++) {
+    var j = recent[r];
+    var col = TC[j.type] || '#1d4ed8';
+    rh += '<div class="jcard" style="border-left-color:' + col + ';border-radius:0;margin:0" onclick="showDetail(\'' + j.id + '\')">';
+    rh += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-family:monospace;font-size:11px;color:#6b7280">' + j.id + '</span><span style="font-size:11px;color:#6b7280">' + j.date + '</span>' + etBadge(j.etat) + '</div>';
+    rh += '<div style="font-size:15px;font-weight:800;margin-bottom:3px">' + j.machine + '</div>';
+    rh += '<div style="font-size:13px;color:#1a1d23;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + (j.symptomes || '-') + '</div>';
+    rh += '<div style="display:flex;gap:5px;flex-wrap:wrap">' + tyBadge(j.type) + '</div>';
+    rh += '</div>';
+  }
+  document.getElementById('dashRecent').innerHTML = rh || '<div style="padding:16px;text-align:center;color:#6b7280">Aucune intervention</div>';
+}
+
+// ===== JOURNAL =====
+function initJournal() { jPage = 0; filterJ(); }
+
+function filterJ() {
+  var q = (document.getElementById('jSearch').value || '').toLowerCase();
+  jFiltered = DB.journal.filter(function(j) {
+    if (q && (j.id + ' ' + j.machine + ' ' + (j.sous_ensemble || '') + ' ' + (j.symptomes || '') + ' ' + (j.fait_par || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort(function(a, b) { return b.date.localeCompare(a.date); });
+  jPage = 0;
+  renderJList();
+}
+
+function renderJList() {
+  var n = jFiltered.length;
+  document.getElementById('jSub').textContent = n + ' resultat' + (n > 1 ? 's' : '');
+  var sl = jFiltered.slice(0, (jPage + 1) * 20);
+  var h = '';
+  for (var i = 0; i < sl.length; i++) {
+    var j = sl[i];
+    var col = TC[j.type] || '#1d4ed8';
+    h += '<div class="jcard" style="border-left-color:' + col + '" onclick="showDetail(\'' + j.id + '\')">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-family:monospace;font-size:11px;color:#6b7280">' + j.id + '</span><span style="font-size:11px;color:#6b7280">' + j.date + ' ' + (j.poste || '') + '</span></div>';
+    h += '<div style="font-size:15px;font-weight:800;margin-bottom:3px">' + j.machine + '</div>';
+    if (j.sous_ensemble) h += '<div style="font-size:11px;color:#6b7280;margin-bottom:3px">' + j.sous_ensemble + '</div>';
+    h += '<div style="font-size:13px;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + (j.symptomes || '-') + '</div>';
+    h += '<div style="display:flex;gap:5px;flex-wrap:wrap">' + tyBadge(j.type) + etBadge(j.etat);
+    if (j.duree) h += '<span style="font-size:11px;color:#6b7280;background:#f8f9fb;padding:2px 7px;border-radius:6px">' + j.duree + 'min</span>';
+    if (j.fait_par) h += '<span style="font-size:11px;color:#6b7280;background:#f8f9fb;padding:2px 7px;border-radius:6px">' + j.fait_par + '</span>';
+    h += '</div></div>';
+  }
+  document.getElementById('jList').innerHTML = h || '<div style="text-align:center;padding:40px;color:#6b7280">Aucune intervention</div>';
+  document.getElementById('jMore').style.display = (n > sl.length) ? 'block' : 'none';
+}
+function jLoadMore() { jPage++; renderJList(); }
+
+// ===== DETAIL =====
+function showDetail(id) {
+  var j = null;
+  for (var i = 0; i < DB.journal.length; i++) { if (DB.journal[i].id === id) { j = DB.journal[i]; break; } }
+  if (!j) return;
+  editId = id;
+  document.getElementById('shDetTtl').textContent = 'Intervention ' + j.id;
+  var rows = [['ID',j.id],['Date / Poste',j.date + ' - ' + (j.poste || '')],['Machine',j.machine],['Sous-ensemble',j.sous_ensemble || '-'],['Type',tyBadge(j.type)],['Symptomes',j.symptomes || '-'],['Compte-rendu',j.compte_rendu || '-'],['Technicien',j.fait_par || '-'],['Duree',j.duree ? j.duree + ' min' : '-'],['Pieces',j.pieces || '-'],['Etat',etBadge(j.etat)]];
+  var h = '';
+  for (var r = 0; r < rows.length; r++) {
+    h += '<div class="drow"><div class="dlbl">' + rows[r][0] + '</div><div class="dval">' + rows[r][1] + '</div></div>';
+  }
+  document.getElementById('shDetBd').innerHTML = h;
+  document.getElementById('shDetEdit').onclick = function() { closeSh('shDetail'); openEditSheet(id); };
+  openSh('shDetail');
+}
+
+function openEditSheet(id) {
+  var j = null;
+  for (var i = 0; i < DB.journal.length; i++) { if (DB.journal[i].id === id) { j = DB.journal[i]; break; } }
+  if (!j) return;
+  editId = id;
+  var h = '';
+  h += '<div class="frow"><div class="fg"><label class="fl">Date</label><input class="fc" type="date" id="edDate" value="' + j.date + '"></div>';
+  h += '<div class="fg"><label class="fl">Poste</label><select class="fc" id="edPoste"><option' + (j.poste === 'MATIN' ? ' selected' : '') + '>MATIN</option><option' + (j.poste === 'APRES-MIDI' ? ' selected' : '') + '>APRES-MIDI</option><option' + (j.poste === 'NUIT' ? ' selected' : '') + '>NUIT</option><option' + (j.poste === 'JOURNEE' ? ' selected' : '') + '>JOURNEE</option></select></div></div>';
+  h += '<div class="fg"><label class="fl">Machine</label><input class="fc" type="text" id="edMachine" value="' + j.machine + '"></div>';
+  h += '<div class="fg"><label class="fl">Sous-ensemble</label><input class="fc" type="text" id="edSSE" value="' + (j.sous_ensemble || '') + '"></div>';
+  h += '<div class="fg"><label class="fl">Symptomes</label><textarea class="fc" id="edSym" rows="2">' + (j.symptomes || '') + '</textarea></div>';
+  h += '<div class="fg"><label class="fl">Compte-rendu</label><textarea class="fc" id="edCR" rows="2">' + (j.compte_rendu || '') + '</textarea></div>';
+  h += '<div class="frow"><div class="fg"><label class="fl">Technicien</label><input class="fc" type="text" id="edTech" value="' + (j.fait_par || '') + '"></div>';
+  h += '<div class="fg"><label class="fl">Duree (min)</label><input class="fc" type="number" id="edDur" value="' + (j.duree || 0) + '"></div></div>';
+  if (j.pieces) h += '<div style="padding:8px 11px;background:#f8f9fb;border-radius:8px;font-size:12px;color:#6b7280;margin-bottom:8px"><strong>Pieces deja saisies :</strong> ' + j.pieces + '</div>';
+  h += '<input type="hidden" id="edPiecesOld" value="' + (j.pieces || '') + '">';
+  h += '<div class="fg"><label class="fl">Ajouter des pieces du stock</label>';
+  h += '<button class="btn" style="width:100%;text-align:left;color:#9ca3af;font-weight:500;padding:12px;margin-bottom:6px" onclick="openPSearch(\'edit\')">🔍 Rechercher une piece...</button>';
+  h += '<div id="edPListDiv"></div><div id="edPAlerts"></div></div>';
+  h += '<div class="fg"><label class="fl">Etat</label><select class="fc" id="edEtat"><option' + (j.etat === 'EN COURS' ? ' selected' : '') + '>EN COURS</option><option value="FINI"' + (j.etat === 'FINI' ? ' selected' : '') + '>FINI</option><option' + (j.etat === 'A SUIVRE' ? ' selected' : '') + '>A SUIVRE</option><option' + (j.etat === 'CLOS' ? ' selected' : '') + '>CLOS</option><option' + (j.etat === 'NOK' ? ' selected' : '') + '>NOK</option></select></div>';
+  document.getElementById('shEdBd').innerHTML = h;
+  edPieces = [];
+  openSh('shEdit');
+}
+
+var edPieces = [];
+
+function saveEdit() {
+  var j = null;
+  for (var i = 0; i < DB.journal.length; i++) { if (DB.journal[i].id === editId) { j = DB.journal[i]; break; } }
+  if (!j) return;
+  j.date = document.getElementById('edDate').value;
+  j.poste = document.getElementById('edPoste').value;
+  j.machine = document.getElementById('edMachine').value;
+  j.sous_ensemble = document.getElementById('edSSE').value;
+  j.symptomes = document.getElementById('edSym').value;
+  j.compte_rendu = document.getElementById('edCR').value;
+  j.fait_par = document.getElementById('edTech').value;
+  j.duree = parseFloat(document.getElementById('edDur').value) || 0;
+  j.etat = document.getElementById('edEtat').value;
+  // Merge old pieces + new pieces
+  var oldP = document.getElementById('edPiecesOld').value || '';
+  var newP = '';
+  for (var k = 0; k < edPieces.length; k++) { newP += (newP ? ', ' : '') + edPieces[k].ref + ' x' + edPieces[k].qte; }
+  j.pieces = oldP + (oldP && newP ? ', ' : '') + newP;
+  // Decrement stock for new pieces
+  for (var p = 0; p < edPieces.length; p++) {
+    for (var s = 0; s < DB.stock.length; s++) {
+      if (DB.stock[s].id === edPieces[p].id) {
+        DB.stock[s].qte = Math.max(0, DB.stock[s].qte - edPieces[p].qte);
+        break;
+      }
+    }
+  }
+  saveDB(); closeSh('shEdit'); updBadges(); toast('Mise a jour OK', 'ok');
+  if (document.getElementById('pgJournal').classList.contains('active')) filterJ();
+}
+
+function searchEdPieces(val) {
+  var drop = document.getElementById('edPDrop');
+  if (!val || val.length < 1) { drop.style.display = 'none'; return; }
+  var q = val.toLowerCase();
+  var results = [];
+  for (var i = 0; i < DB.stock.length; i++) {
+    var s = DB.stock[i];
+    var hay = (s.ref + ' ' + s.designation + ' ' + (s.machine || '') + ' ' + (s.localisation || '')).toLowerCase();
+    if (hay.indexOf(q) >= 0) results.push(s);
+    if (results.length >= 7) break;
+  }
+  if (results.length === 0) {
+    drop.innerHTML = '<div style="padding:11px;text-align:center;color:#6b7280;font-size:13px">Aucune piece pour "' + val + '"</div>';
+    drop.style.display = 'block'; return;
+  }
+  var h = '';
+  for (var j = 0; j < results.length; j++) {
+    var s = results[j];
+    var sc = s.qte <= 0 ? '#dc2626' : s.qte <= s.qte_min ? '#d97706' : '#16a34a';
+    var loc = '';
+    if (s.localisation) loc += s.localisation;
+    if (s.casier) loc += (loc ? ' - ' : '') + 'Casier ' + s.casier;
+    h += '<div class="popt" onclick="selectEdPiece(\'' + s.id + '\')">';
+    h += '<div style="width:34px;height:34px;background:#f8f9fb;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📦</div>';
+    h += '<div style="flex:1;min-width:0">';
+    h += '<div style="font-weight:800;font-size:12px;color:#1d4ed8;font-family:monospace">' + s.ref + '</div>';
+    h += '<div style="font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + s.designation + '</div>';
+    if (loc) h += '<div style="font-size:11px;color:#0d9488;font-weight:600;margin-top:2px">📍 ' + loc + '</div>';
+    h += '</div>';
+    h += '<div style="text-align:right;flex-shrink:0;min-width:42px"><div style="font-weight:800;font-size:15px;color:' + sc + '">' + s.qte + '</div><div style="font-size:10px;color:#6b7280">' + (s.unite || 'pce') + '</div></div>';
+    h += '</div>';
+  }
+  drop.innerHTML = h;
+  drop.style.display = 'block';
+}
+
+function selectEdPiece(id) {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === id) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  for (var j = 0; j < edPieces.length; j++) { if (edPieces[j].id === id) { toast('Deja ajoutee', 'nfo'); return; } }
+  var loc = '';
+  if (s.localisation) loc += s.localisation;
+  if (s.casier) loc += (loc ? ' - ' : '') + s.casier;
+  var qStr = prompt('Quantite pour ' + s.ref + ' (' + s.designation + ') ?\n\nStock actuel: ' + s.qte + ' ' + (s.unite || 'pce') + '\nMin: ' + s.qte_min + (loc ? '\nEmplacement: ' + loc : ''), '1');
+  if (!qStr || isNaN(parseInt(qStr))) return;
+  var q = parseInt(qStr);
+  if (q <= 0) return;
+  if (q > s.qte) { toast('Stock insuffisant ! Dispo: ' + s.qte, 'er'); return; }
+  edPieces.push({id: s.id, ref: s.ref, designation: s.designation, qte: q, unite: s.unite || 'pce', loc: loc, stockAp: s.qte - q, qteMin: s.qte_min, fournisseur: s.fournisseur || ''});
+  document.getElementById('edPDrop').style.display = 'none';
+  document.getElementById('edPSearch').value = '';
+  renderEdPieces();
+  toast(s.ref + ' x' + q + ' ajoutee', 'ok');
+}
+
+function removeEdPiece(idx) { edPieces.splice(idx, 1); renderEdPieces(); }
+
+function renderEdPieces() {
+  var list = document.getElementById('edPListDiv');
+  var alerts = document.getElementById('edPAlerts');
+  if (!list) return;
+  if (!edPieces.length) { list.innerHTML = ''; if (alerts) alerts.innerHTML = ''; return; }
+  var h = '';
+  for (var i = 0; i < edPieces.length; i++) {
+    var p = edPieces[i];
+    h += '<div class="ptag">';
+    h += '<span style="font-weight:800;color:#1d4ed8;font-family:monospace;font-size:11px;flex-shrink:0">' + p.ref + '</span>';
+    h += '<span style="flex:1;font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + p.designation + '</span>';
+    if (p.loc) h += '<span style="font-size:11px;color:#0d9488;font-weight:600;flex-shrink:0">📍' + p.loc + '</span>';
+    h += '<span style="background:#1d4ed8;color:#fff;padding:1px 9px;border-radius:10px;font-weight:700;flex-shrink:0">x' + p.qte + '</span>';
+    h += '<button onclick="removeEdPiece(' + i + ')" style="background:none;border:none;color:#dc2626;font-size:17px;cursor:pointer;padding:3px;line-height:1;flex-shrink:0">x</button>';
+    h += '</div>';
+  }
+  list.innerHTML = h;
+  var ah = '';
+  for (var j = 0; j < edPieces.length; j++) {
+    if (edPieces[j].stockAp <= edPieces[j].qteMin) {
+      ah += '<div style="padding:7px 11px;border-radius:8px;font-size:12px;font-weight:600;background:#fef3c7;border-left:3px solid #d97706;color:#92400e;margin-top:5px">' + edPieces[j].ref + ' passera a ' + edPieces[j].stockAp + (edPieces[j].fournisseur ? ' - Fournisseur: ' + edPieces[j].fournisseur : '') + '</div>';
+    }
+  }
+  if (alerts) alerts.innerHTML = ah;
+}
+
+// ===== NEW INTERVENTION =====
+function initNI() {
+  document.getElementById('niDate').value = TODAY;
+  document.getElementById('niMachine').value = '';
+  document.getElementById('niSSE').innerHTML = '<option value="">--</option>';
+  document.getElementById('niPoste').value = 'MATIN';
+  document.getElementById('niType').value = 'PANNE';
+  document.getElementById('niFmt').value = '';
+  document.getElementById('niSym').value = '';
+  document.getElementById('niCR').value = '';
+  document.getElementById('niDur').value = '';
+  document.getElementById('niEtat').value = 'EN COURS';
+  document.getElementById('niCrit').value = '';
+  document.getElementById('niPSearch').value = '';
+  niPieces = [];
+  renderNIPieces();
+  // Reset BRC
+  var bws = ['bw1','bw2','bw3','bw4'];
+  for (var i = 0; i < bws.length; i++) document.getElementById(bws[i]).classList.remove('on');
+  updBRCSum();
+  // Set current tech
+  if (CU) {
+    var ts = document.getElementById('niTech');
+    for (var j = 0; j < ts.options.length; j++) {
+      if (ts.options[j].value === CU.id) { ts.selectedIndex = j; break; }
+    }
+  }
+}
+
+// BRC
+function togBRC(id) {
+  var el = document.getElementById(id);
+  el.classList.toggle('on');
+  updBRCSum();
+}
+function updBRCSum() {
+  var n = 0;
+  var bws = ['bw1','bw2','bw3','bw4'];
+  for (var i = 0; i < bws.length; i++) {
+    if (document.getElementById(bws[i]).classList.contains('on')) n++;
+  }
+  document.getElementById('brcCnt').textContent = n + '/4';
+  var sum = document.getElementById('brcSum');
+  if (n === 4) { sum.style.background = '#dcfce7'; sum.style.color = '#15803d'; sum.textContent = 'Toutes les verifications BRC OK !'; }
+  else { sum.style.background = '#fef3c7'; sum.style.color = '#92400e'; sum.textContent = n + '/4 verification' + (n > 1 ? 's' : '') + ' effectuee' + (n > 1 ? 's' : ''); }
+}
+
+// PIECES SEARCH
+function searchPieces(val) {
+  var drop = document.getElementById('niPDrop');
+  if (!val || val.length < 1) { drop.style.display = 'none'; return; }
+  var q = val.toLowerCase();
+  var results = [];
+  for (var i = 0; i < DB.stock.length; i++) {
+    var s = DB.stock[i];
+    var hay = (s.ref + ' ' + s.designation + ' ' + (s.machine || '') + ' ' + (s.localisation || '')).toLowerCase();
+    if (hay.indexOf(q) >= 0) results.push(s);
+    if (results.length >= 7) break;
+  }
+  if (results.length === 0) {
+    drop.innerHTML = '<div style="padding:11px;text-align:center;color:#6b7280;font-size:13px">Aucune piece pour "' + val + '"</div>';
+    drop.style.display = 'block'; return;
+  }
+  var h = '';
+  for (var j = 0; j < results.length; j++) {
+    var s = results[j];
+    var sc = s.qte <= 0 ? '#dc2626' : s.qte <= s.qte_min ? '#d97706' : '#16a34a';
+    var loc = '';
+    if (s.localisation) loc += s.localisation;
+    if (s.casier) loc += (loc ? ' - ' : '') + 'Casier ' + s.casier;
+    h += '<div class="popt" onclick="selectPiece(\'' + s.id + '\')">';
+    h += '<div style="width:34px;height:34px;background:#f8f9fb;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">📦</div>';
+    h += '<div style="flex:1;min-width:0">';
+    h += '<div style="font-weight:800;font-size:12px;color:#1d4ed8;font-family:monospace">' + s.ref + '</div>';
+    h += '<div style="font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + s.designation + '</div>';
+    if (loc) h += '<div style="font-size:11px;color:#0d9488;font-weight:600;margin-top:2px">📍 ' + loc + '</div>';
+    h += '</div>';
+    h += '<div style="text-align:right;flex-shrink:0;min-width:42px"><div style="font-weight:800;font-size:15px;color:' + sc + '">' + s.qte + '</div><div style="font-size:10px;color:#6b7280">' + (s.unite || 'pce') + '</div></div>';
+    h += '</div>';
+  }
+  drop.innerHTML = h;
+  drop.style.display = 'block';
+}
+
+function selectPiece(id) {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === id) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  for (var j = 0; j < niPieces.length; j++) { if (niPieces[j].id === id) { toast('Piece deja ajoutee', 'nfo'); return; } }
+  curPieceId = id;
+  var loc = '';
+  if (s.localisation) loc += s.localisation;
+  if (s.casier) loc += (loc ? ' - Casier ' : 'Casier ') + s.casier;
+  document.getElementById('qpRef').textContent = s.ref;
+  document.getElementById('qpNm').textContent = s.designation;
+  document.getElementById('qpLoc').textContent = loc ? '📍 ' + loc : '';
+  document.getElementById('qpSt').textContent = s.qte + ' ' + (s.unite || 'pce') + ' en stock - Min: ' + s.qte_min;
+  document.getElementById('qtyVal').value = 1;
+  document.getElementById('niPDrop').style.display = 'none';
+  document.getElementById('niPSearch').value = '';
+  qtyWarn();
+  openSh('shQty');
+  setTimeout(function() { var q = document.getElementById('qtyVal'); q.focus(); q.select(); }, 400);
+}
+
+function qtyAdj(d) {
+  var qi = document.getElementById('qtyVal');
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === curPieceId) { s = DB.stock[i]; break; } }
+  var v = (parseInt(qi.value) || 0) + d;
+  if (v < 1) v = 1;
+  if (s && v > s.qte) v = s.qte;
+  qi.value = v;
+  qtyWarn();
+}
+
+function qtyWarn() {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === curPieceId) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  var q = parseInt(document.getElementById('qtyVal').value) || 0;
+  var w = document.getElementById('qtyW');
+  var rem = s.qte - q;
+  if (q > s.qte) {
+    w.innerHTML = '<div style="padding:8px 11px;border-radius:8px;font-size:13px;font-weight:600;background:#fee2e2;border-left:3px solid #dc2626;color:#7f1d1d">Stock insuffisant ! Disponible: ' + s.qte + '</div>';
+  } else if (rem <= s.qte_min) {
+    w.innerHTML = '<div style="padding:8px 11px;border-radius:8px;font-size:13px;font-weight:600;background:#fef3c7;border-left:3px solid #d97706;color:#92400e">Apres sortie: ' + rem + ' ' + (s.unite || 'pce') + ' (min: ' + s.qte_min + ')' + (s.fournisseur ? ' - ' + s.fournisseur : '') + '</div>';
+  } else {
+    w.innerHTML = '<div style="padding:8px 11px;border-radius:8px;font-size:13px;font-weight:600;background:#dcfce7;border-left:3px solid #16a34a;color:#14532d">Apres sortie: ' + rem + ' ' + (s.unite || 'pce') + ' restantes</div>';
+  }
+}
+
+function qtyConfirm() {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === curPieceId) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  var q = parseInt(document.getElementById('qtyVal').value) || 0;
+  if (q <= 0 || q > s.qte) { toast('Quantite invalide', 'er'); return; }
+  var loc = '';
+  if (s.localisation) loc += s.localisation;
+  if (s.casier) loc += (loc ? ' - ' : '') + s.casier;
+  niPieces.push({id: s.id, ref: s.ref, designation: s.designation, qte: q, unite: s.unite || 'pce', stockAv: s.qte, stockAp: s.qte - q, qteMin: s.qte_min, fournisseur: s.fournisseur || '', loc: loc});
+  closeSh('shQty');
+  renderNIPieces();
+  toast(s.ref + ' x' + q + ' ajoutee', 'ok');
+}
+
+function removeNIPiece(idx) { niPieces.splice(idx, 1); renderNIPieces(); }
+
+function renderNIPieces() {
+  var list = document.getElementById('niPList');
+  var alerts = document.getElementById('niPAlerts');
+  if (!niPieces.length) { list.innerHTML = ''; alerts.innerHTML = ''; return; }
+  var h = '';
+  for (var i = 0; i < niPieces.length; i++) {
+    var p = niPieces[i];
+    h += '<div class="ptag">';
+    h += '<span style="font-weight:800;color:#1d4ed8;font-family:monospace;font-size:11px;flex-shrink:0">' + p.ref + '</span>';
+    h += '<span style="flex:1;font-size:12px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + p.designation + '</span>';
+    if (p.loc) h += '<span style="font-size:11px;color:#0d9488;font-weight:600;flex-shrink:0">📍' + p.loc + '</span>';
+    h += '<span style="background:#1d4ed8;color:#fff;padding:1px 9px;border-radius:10px;font-weight:700;flex-shrink:0">x' + p.qte + '</span>';
+    h += '<button onclick="removeNIPiece(' + i + ')" style="background:none;border:none;color:#dc2626;font-size:17px;cursor:pointer;padding:3px;line-height:1;flex-shrink:0">x</button>';
+    h += '</div>';
+  }
+  list.innerHTML = h;
+  var ah = '';
+  for (var j = 0; j < niPieces.length; j++) {
+    if (niPieces[j].stockAp <= niPieces[j].qteMin) {
+      ah += '<div style="padding:7px 11px;border-radius:8px;font-size:12px;font-weight:600;background:#fef3c7;border-left:3px solid #d97706;color:#92400e;margin-top:5px">' + niPieces[j].ref + ' passe a ' + niPieces[j].stockAp + (niPieces[j].fournisseur ? ' - ' + niPieces[j].fournisseur : '') + '</div>';
+    }
+  }
+  alerts.innerHTML = ah;
+}
+
+var pSearchCtx = 'ni';
+
+function openPSearch(ctx) {
+  pSearchCtx = ctx;
+  document.getElementById('pSheetSearch').value = '';
+  document.getElementById('pSheetResults').innerHTML = '<div style="text-align:center;padding:40px;color:#6b7280">Tapez pour rechercher dans le stock</div>';
+  openSh('shPSearch');
+  setTimeout(function() { document.getElementById('pSheetSearch').focus(); }, 400);
+}
+
+function searchPSheet(val) {
+  var container = document.getElementById('pSheetResults');
+  if (!val || val.length < 1) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:#6b7280">Tapez pour rechercher</div>';
+    return;
+  }
+  var q = val.toLowerCase();
+  var results = [];
+  for (var i = 0; i < DB.stock.length; i++) {
+    var s = DB.stock[i];
+    var hay = (s.ref + ' ' + s.designation + ' ' + (s.machine || '') + ' ' + (s.localisation || '') + ' ' + (s.casier || '')).toLowerCase();
+    if (hay.indexOf(q) >= 0) results.push(s);
+    if (results.length >= 10) break;
+  }
+  if (results.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:30px;color:#6b7280">Aucune piece pour "' + val + '"</div>';
+    return;
+  }
+  var h = '';
+  for (var j = 0; j < results.length; j++) {
+    var s = results[j];
+    var sc = s.qte <= 0 ? '#dc2626' : s.qte <= s.qte_min ? '#d97706' : '#16a34a';
+    var loc = '';
+    if (s.localisation) loc += s.localisation;
+    if (s.casier) loc += (loc ? ' - ' : '') + 'Casier ' + s.casier;
+    h += '<div style="display:flex;align-items:center;gap:10px;padding:13px;border-bottom:1px solid #e2e6ea;cursor:pointer" onclick="selectPFromSheet(\'' + s.id + '\')">';
+    h += '<div style="width:38px;height:38px;background:#f8f9fb;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📦</div>';
+    h += '<div style="flex:1;min-width:0">';
+    h += '<div style="font-weight:800;font-size:13px;color:#1d4ed8;font-family:monospace">' + s.ref + '</div>';
+    h += '<div style="font-size:13px;color:#1a1d23;margin-top:1px">' + s.designation + '</div>';
+    if (s.machine) h += '<div style="font-size:11px;color:#6b7280;margin-top:2px">⚙️ ' + s.machine + '</div>';
+    if (loc) h += '<div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:3px">📍 ' + loc + '</div>';
+    h += '</div>';
+    h += '<div style="text-align:right;flex-shrink:0;min-width:50px">';
+    h += '<div style="font-weight:800;font-size:18px;color:' + sc + '">' + s.qte + '</div>';
+    h += '<div style="font-size:10px;color:#6b7280">' + (s.unite || 'pce') + '</div>';
+    if (s.qte <= s.qte_min) h += '<div style="font-size:10px;color:#dc2626;font-weight:700;margin-top:2px">ALERTE</div>';
+    h += '</div></div>';
+  }
+  container.innerHTML = h;
+}
+
+function selectPFromSheet(id) {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === id) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  var targetArr = (pSearchCtx === 'edit') ? edPieces : niPieces;
+  for (var j = 0; j < targetArr.length; j++) { if (targetArr[j].id === id) { toast('Deja ajoutee', 'nfo'); return; } }
+  closeSh('shPSearch');
+  if (pSearchCtx === 'ni') {
+    curPieceId = id;
+    var loc = '';
+    if (s.localisation) loc += s.localisation;
+    if (s.casier) loc += (loc ? ' - ' : '') + 'Casier ' + s.casier;
+    document.getElementById('qpRef').textContent = s.ref;
+    document.getElementById('qpNm').textContent = s.designation;
+    document.getElementById('qpLoc').textContent = loc ? '📍 ' + loc : '';
+    document.getElementById('qpSt').textContent = s.qte + ' ' + (s.unite || 'pce') + ' en stock - Min: ' + s.qte_min;
+    document.getElementById('qtyVal').value = 1;
+    qtyWarn();
+    setTimeout(function() { openSh('shQty'); }, 350);
+  } else {
+    var loc2 = '';
+    if (s.localisation) loc2 += s.localisation;
+    if (s.casier) loc2 += (loc2 ? ' - ' : '') + s.casier;
+    var qStr = prompt('Quantite pour ' + s.ref + ' ?\n' + s.designation + '\nStock: ' + s.qte + ' ' + (s.unite || 'pce') + (loc2 ? '\nEmplacement: ' + loc2 : ''), '1');
+    if (!qStr || isNaN(parseInt(qStr))) return;
+    var q = parseInt(qStr);
+    if (q <= 0) return;
+    if (q > s.qte) { toast('Stock insuffisant', 'er'); return; }
+    edPieces.push({id: s.id, ref: s.ref, designation: s.designation, qte: q, unite: s.unite || 'pce', loc: loc2, stockAp: s.qte - q, qteMin: s.qte_min, fournisseur: s.fournisseur || ''});
+    renderEdPieces();
+    toast(s.ref + ' x' + q + ' ajoutee', 'ok');
+  }
+}
+
+function saveNI() {
+  var m = document.getElementById('niMachine').value;
+  var sy = document.getElementById('niSym').value;
+  var d = document.getElementById('niDate').value;
+  if (!m || !d || !sy) { toast('Remplissez les champs obligatoires', 'er'); return; }
+  var id = 'INT-' + (DB.journal.length + 1).toString().padStart(4, '0');
+  DB.journal.unshift({
+    id: id, date: d, mois: getMois(d),
+    poste: document.getElementById('niPoste').value,
+    machine: m,
+    sous_ensemble: document.getElementById('niSSE').value || '',
+    type: document.getElementById('niType').value,
+    format: document.getElementById('niFmt').value,
+    symptomes: sy,
+    fait_par: document.getElementById('niTech').value,
+    duree: parseFloat(document.getElementById('niDur').value) || 0,
+    compte_rendu: document.getElementById('niCR').value,
+    pieces: niPieces.map(function(p) { return p.ref + ' x' + p.qte; }).join(', '),
+    etat: document.getElementById('niEtat').value
+  });
+  // Decrement stock
+  for (var i = 0; i < niPieces.length; i++) {
+    for (var j = 0; j < DB.stock.length; j++) {
+      if (DB.stock[j].id === niPieces[i].id) {
+        DB.stock[j].qte = Math.max(0, DB.stock[j].qte - niPieces[i].qte);
+        break;
+      }
+    }
+  }
+  if (!DB.mouvements) DB.mouvements = [];
+  for (var mv = 0; mv < niPieces.length; mv++) {
+    DB.mouvements.push({date: d, timestamp: new Date().toISOString(), type: 'sortie', ref: niPieces[mv].ref, designation: niPieces[mv].designation, qte: niPieces[mv].qte, intervention: id, machine: m, technicien: document.getElementById('niTech').value, motif: 'Intervention ' + id});
+  }
+  saveDB(); updBadges(); toast(id + ' enregistree !', 'ok'); resetNI();
+}
+function resetNI() { initNI(); }
+
+// ===== STOCK =====
+function renderStock() {
+  var al = 0;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].qte <= DB.stock[i].qte_min) al++; }
+  document.getElementById('stSub').textContent = DB.stock.length + ' references';
+  var kh = '';
+  kh += '<div class="kcard" style="--kc:#1d4ed8"><div class="ki">📦</div><div class="kv">' + DB.stock.length + '</div><div class="kl">References</div></div>';
+  kh += '<div class="kcard" style="--kc:#dc2626"><div class="ki">⚠️</div><div class="kv">' + al + '</div><div class="kl">En alerte</div></div>';
+  document.getElementById('stKpis').innerHTML = kh;
+  filterStock();
+}
+
+function filterStock() {
+  var q = (document.getElementById('stSearch').value || '').toLowerCase();
+  var h = '';
+  var count = 0;
+  for (var i = 0; i < DB.stock.length; i++) {
+    var s = DB.stock[i];
+    if (q && (s.ref + ' ' + s.designation + ' ' + (s.localisation || '') + ' ' + (s.casier || '') + ' ' + (s.machine || '')).toLowerCase().indexOf(q) < 0) continue;
+    count++;
+    var isAl = s.qte <= s.qte_min;
+    var sc = s.qte <= 0 ? '#dc2626' : isAl ? '#d97706' : '#16a34a';
+    var pct = s.qte_min > 0 ? Math.min(100, Math.round(s.qte / s.qte_min * 100)) : 100;
+    h += '<div class="scard">';
+    h += '<div style="flex:1;min-width:0">';
+    h += '<div style="font-family:monospace;font-size:12px;font-weight:800;color:#1d4ed8">' + s.ref + '</div>';
+    h += '<div style="font-size:14px;font-weight:600;margin-top:2px;line-height:1.3">' + s.designation + '</div>';
+    if (s.machine) h += '<div style="font-size:11px;color:#6b7280;margin-top:2px">⚙️ ' + s.machine + '</div>';
+    var locs = [];
+    if (s.localisation) locs.push('📍 ' + s.localisation);
+    if (s.casier) locs.push('🗂 ' + s.casier);
+    if (locs.length) {
+      h += '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">';
+      for (var l = 0; l < locs.length; l++) h += '<span class="loc-tag">' + locs[l] + '</span>';
+      h += '</div>';
+    }
+    h += '<div style="display:flex;gap:4px;margin-top:6px">';
+    h += '<button class="btn btn-sm" onclick="openMouv(\'' + s.id + '\')">+/- Stock</button>';
+    h += '<button class="btn btn-sm" onclick="editPiece(\'' + s.id + '\')">Modifier</button>';
+    h += '</div></div>';
+    h += '<div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;min-width:60px">';
+    h += '<div style="font-size:26px;font-weight:800;color:' + sc + ';line-height:1">' + s.qte + '</div>';
+    h += '<div style="font-size:10px;color:#6b7280;margin-top:1px">' + (s.unite || 'pce') + '</div>';
+    h += '<div style="width:56px;height:5px;background:#e2e6ea;border-radius:3px;overflow:hidden;margin-top:3px"><div style="height:100%;border-radius:3px;width:' + Math.min(pct, 100) + '%;background:' + sc + '"></div></div>';
+    h += '<span class="badge ' + (isAl ? 'bnok' : 'bpv') + '" style="font-size:10px;margin-top:4px">' + (isAl ? 'ALERTE' : 'OK') + '</span>';
+    h += '</div></div>';
+  }
+  document.getElementById('stList').innerHTML = h || '<div style="text-align:center;padding:40px;color:#6b7280">Aucune piece</div>';
+}
+
+function openAddPiece() {
+  editPieceId = null;
+  document.getElementById('shPcTtl').textContent = 'Ajouter une piece';
+  var fields = ['spRef','spNm','spLoc','spCas','spFo'];
+  for (var i = 0; i < fields.length; i++) document.getElementById(fields[i]).value = '';
+  document.getElementById('spQ').value = '0';
+  document.getElementById('spQm').value = '1';
+  document.getElementById('spPr').value = '';
+  document.getElementById('spMa').value = '';
+  openSh('shPiece');
+}
+
+function editPiece(id) {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === id) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  editPieceId = id;
+  document.getElementById('shPcTtl').textContent = 'Modifier la piece';
+  document.getElementById('spRef').value = s.ref;
+  document.getElementById('spNm').value = s.designation;
+  document.getElementById('spMa').value = s.machine || '';
+  document.getElementById('spQ').value = s.qte;
+  document.getElementById('spQm').value = s.qte_min;
+  document.getElementById('spPr').value = s.prix || '';
+  document.getElementById('spFo').value = s.fournisseur || '';
+  document.getElementById('spLoc').value = s.localisation || '';
+  document.getElementById('spCas').value = s.casier || '';
+  openSh('shPiece');
+}
+
+function savePiece() {
+  var ref = document.getElementById('spRef').value.trim();
+  var nm = document.getElementById('spNm').value.trim();
+  if (!ref || !nm) { toast('Reference et designation requises', 'er'); return; }
+  var entry = {
+    id: editPieceId || 'PH-' + (DB.stock.length + 1).toString().padStart(4, '0'),
+    ref: ref, designation: nm,
+    machine: document.getElementById('spMa').value,
+    qte: parseInt(document.getElementById('spQ').value) || 0,
+    qte_min: parseInt(document.getElementById('spQm').value) || 1,
+    unite: 'pce',
+    prix: parseFloat(document.getElementById('spPr').value) || 0,
+    fournisseur: document.getElementById('spFo').value,
+    localisation: document.getElementById('spLoc').value,
+    casier: document.getElementById('spCas').value
+  };
+  if (editPieceId) {
+    for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === editPieceId) { DB.stock[i] = entry; break; } }
+  } else { DB.stock.push(entry); }
+  saveDB(); closeSh('shPiece'); toast('Piece enregistree', 'ok'); renderStock(); updBadges();
+}
+
+function openMouv(id) {
+  mouvPieceId = id;
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === id) { s = DB.stock[i]; break; } }
+  document.getElementById('shMvTtl').textContent = 'Mouvement - ' + (s ? s.designation : id);
+  document.getElementById('mvQte').value = '1';
+  document.getElementById('mvMotif').value = '';
+  setMvT('in');
+  openSh('shMouv');
+}
+
+function setMvT(t) {
+  document.getElementById('mvType').value = t;
+  document.getElementById('mvIn').style.background = t === 'in' ? '#dcfce7' : '';
+  document.getElementById('mvIn').style.borderColor = t === 'in' ? '#16a34a' : '#e2e6ea';
+  document.getElementById('mvIn').style.color = t === 'in' ? '#16a34a' : '#1a1d23';
+  document.getElementById('mvOut').style.background = t === 'out' ? '#fee2e2' : '';
+  document.getElementById('mvOut').style.borderColor = t === 'out' ? '#dc2626' : '#e2e6ea';
+  document.getElementById('mvOut').style.color = t === 'out' ? '#dc2626' : '#1a1d23';
+}
+
+function mvAdj(d) {
+  var qi = document.getElementById('mvQte');
+  var v = (parseInt(qi.value) || 0) + d;
+  if (v < 1) v = 1;
+  qi.value = v;
+}
+
+function saveMouv() {
+  var s = null;
+  for (var i = 0; i < DB.stock.length; i++) { if (DB.stock[i].id === mouvPieceId) { s = DB.stock[i]; break; } }
+  if (!s) return;
+  var t = document.getElementById('mvType').value;
+  var q = parseInt(document.getElementById('mvQte').value) || 0;
+  if (t === 'out' && q > s.qte) { toast('Stock insuffisant', 'er'); return; }
+  if (t === 'in') s.qte += q; else s.qte -= q;
+  saveDB(); closeSh('shMouv'); toast('Stock: ' + s.qte + ' ' + (s.unite || 'pce'), 'ok'); renderStock(); updBadges();
+}
+
+// ===== PRINT OT =====
+function printOT(id) {
+  var j = null;
+  for (var i = 0; i < DB.journal.length; i++) { if (DB.journal[i].id === id) { j = DB.journal[i]; break; } }
+  if (!j) return;
+  var today = new Date().toLocaleDateString('fr-FR');
+  var tc = TC[j.type] || '#1d4ed8';
+  var h = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + j.id + '</title>';
+  h += '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;font-size:12px;padding:20px}';
+  h += '.hd{border-bottom:3px solid ' + tc + ';padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between}';
+  h += '.sec{margin-bottom:14px}.sec-t{font-size:9px;font-weight:700;text-transform:uppercase;color:' + tc + ';border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:8px}';
+  h += '.row{display:flex;gap:12px;margin-bottom:6px}.lbl{font-size:8px;font-weight:700;color:#666;text-transform:uppercase}.val{font-size:12px;font-weight:600;border-bottom:1px solid #ddd;min-height:16px}';
+  h += '.area{border:1px solid #ddd;border-radius:4px;padding:5px;min-height:50px;font-weight:400;white-space:pre-wrap}';
+  h += '.brc{border:1.5px solid #bbf7d0;border-radius:7px;padding:9px;background:#f0fdf4;margin-bottom:12px}';
+  h += '.cb{width:14px;height:14px;border:2px solid #16a34a;border-radius:3px;display:inline-block;margin-right:6px}';
+  h += '.sig{border:1px solid #ddd;border-radius:6px;padding:8px;text-align:center;min-height:70px;background:#fafbfc}';
+  h += '@page{size:A4;margin:12mm}</style></head><body>';
+  h += '<div class="hd"><div><div style="font-size:20px;font-weight:900;color:' + tc + '">GMAO VALPARC</div><div style="font-size:9px;color:#666;margin-top:4px">Imprime le ' + today + '</div></div>';
+  h += '<div style="background:' + tc + ';color:#fff;padding:8px 14px;border-radius:8px;text-align:center"><div style="font-size:8px;opacity:.85">' + j.type + '</div><div style="font-size:18px;font-weight:900">' + j.id + '</div><div style="font-size:9px;margin-top:2px">' + j.date + ' - ' + (j.poste || '') + '</div></div></div>';
+  h += '<div class="sec"><div class="sec-t">Equipement</div><div class="row"><div style="flex:1"><div class="lbl">Machine</div><div class="val">' + j.machine + '</div></div><div style="flex:1"><div class="lbl">Sous-ensemble</div><div class="val">' + (j.sous_ensemble || '-') + '</div></div></div></div>';
+  h += '<div class="sec"><div class="sec-t">Intervention</div><div class="row"><div style="flex:1"><div class="lbl">Technicien</div><div class="val">' + (j.fait_par || '-') + '</div></div><div style="flex:1"><div class="lbl">Duree</div><div class="val">' + (j.duree ? j.duree + ' min' : '-') + '</div></div><div style="flex:1"><div class="lbl">Etat</div><div class="val">' + j.etat + '</div></div></div>';
+  h += '<div><div class="lbl">Symptomes / Cause</div><div class="area">' + (j.symptomes || '-') + '</div></div></div>';
+  h += '<div class="sec"><div class="sec-t">Realisation</div><div><div class="lbl">Pieces</div><div class="val">' + (j.pieces || '-') + '</div></div><div style="margin-top:6px"><div class="lbl">Compte-rendu</div><div class="area">' + (j.compte_rendu || 'a completer') + '</div></div></div>';
+  h += '<div class="brc"><div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:6px">Checklist BRC</div>';
+  h += '<div style="margin-bottom:4px"><span class="cb"></span>Outils retires et ranges</div>';
+  h += '<div style="margin-bottom:4px"><span class="cb"></span>Machine et zone propres</div>';
+  h += '<div style="margin-bottom:4px"><span class="cb"></span>Aucun corps etranger</div>';
+  h += '<div><span class="cb"></span>Protections remises en place</div></div>';
+  h += '<div class="sec"><div class="sec-t">Signatures</div><div style="display:flex;gap:12px"><div class="sig" style="flex:1"><div style="font-size:9px;font-weight:700">Technicien</div><div style="height:40px"></div><div style="font-size:8px;color:#999">Signature</div></div><div class="sig" style="flex:1"><div style="font-size:9px;font-weight:700">Responsable</div><div style="height:40px"></div><div style="font-size:8px;color:#999">Visa</div></div></div></div>';
+  h += '<div style="margin-top:12px;border-top:1px solid #ddd;padding-top:6px;font-size:9px;color:#999;display:flex;justify-content:space-between"><span>GMAO VALPARC - ' + today + '</span><span>' + j.id + ' - ' + j.machine + '</span></div>';
+  h += '<script>window.onload=function(){window.print();}<\/script></body></html>';
+  var w = window.open('', '_blank', 'width=900,height=680');
+  w.document.write(h);
+  w.document.close();
+}
+
+// ===== EXPORT =====
+function exportJournal() {
+  var header = 'ID;Date;Mois;Poste;Machine;Sous-ensemble;Type;Symptomes;Fait par;Duree;Compte-rendu;Pieces;Etat\n';
+  var rows = '';
+  for (var i = 0; i < DB.journal.length; i++) {
+    var j = DB.journal[i];
+    rows += j.id + ';' + j.date + ';' + (j.mois || '') + ';' + (j.poste || '') + ';' + j.machine + ';"' + (j.sous_ensemble || '') + '";' + j.type + ';"' + (j.symptomes || '').replace(/"/g, '""') + '";' + (j.fait_par || '') + ';' + (j.duree || 0) + ';"' + (j.compte_rendu || '').replace(/"/g, '""') + '";' + (j.pieces || '') + ';' + j.etat + '\n';
+  }
+  dlFile(header + rows, 'GMAO_Journal.csv', 'text/csv;charset=utf-8');
+  toast('Export OK', 'ok');
+}
+
+function exportStock() {
+  var header = 'Reference;Designation;Machine;Stock;Min;Prix;Fournisseur;Localisation;Casier\n';
+  var rows = '';
+  for (var i = 0; i < DB.stock.length; i++) {
+    var s = DB.stock[i];
+    rows += s.ref + ';' + s.designation + ';' + (s.machine || '') + ';' + s.qte + ';' + s.qte_min + ';' + (s.prix || 0) + ';' + (s.fournisseur || '') + ';' + (s.localisation || '') + ';' + (s.casier || '') + '\n';
+  }
+  dlFile(header + rows, 'GMAO_Stock.csv', 'text/csv;charset=utf-8');
+  toast('Export OK', 'ok');
+}
+
+function exportFull() {
+  dlFile(JSON.stringify(DB, null, 2), 'GMAO_Sauvegarde.json', 'application/json');
+  toast('Sauvegarde OK', 'ok');
+}
+
+function dlFile(content, filename, type) {
+  var blob = new Blob(['\uFEFF' + content], {type: type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function removeDupes() {
+  var seen = {};
+  var before = DB.journal.length;
+  var kept = [];
+  for (var i = 0; i < DB.journal.length; i++) {
+    var j = DB.journal[i];
+    var k = (j.date || '') + '|' + (j.machine || '') + '|' + (j.symptomes || '').substring(0, 40).toLowerCase() + '|' + (j.duree || 0);
+    if (!seen[k]) { seen[k] = true; kept.push(j); }
+  }
+  DB.journal = kept;
+  for (var n = 0; n < DB.journal.length; n++) {
+    DB.journal[n].id = 'INT-' + (n + 1).toString().padStart(4, '0');
+  }
+  var rm = before - DB.journal.length;
+  if (rm > 0) { saveDB(); updBadges(); toast(rm + ' doublon(s) supprime(s)', 'ok'); }
+  else { toast('Aucun doublon', 'nfo'); }
+}
+
+// ===== TECHNICIENS =====
+var editTechId = null;
+
+function renderTech() {
+  var stats = {};
+  for (var i = 0; i < DB.techniciens.length; i++) stats[DB.techniciens[i].id] = {n:0, h:0};
+  for (var j = 0; j < DB.journal.length; j++) {
+    var fp = DB.journal[j].fait_par || '';
+    var parts = fp.split(/[\/,+& ]+/);
+    for (var p = 0; p < parts.length; p++) {
+      var code = parts[p].trim();
+      if (code && stats[code]) { stats[code].n++; stats[code].h += (DB.journal[j].duree || 0); }
+    }
+  }
+  var h = '';
+  for (var k = 0; k < DB.techniciens.length; k++) {
+    var t = DB.techniciens[k];
+    var s = stats[t.id] || {n:0, h:0};
+    var stColor = (!t.statut || t.statut === 'Actif') ? '#16a34a' : '#d97706';
+    var stLabel = t.statut || 'Actif';
+    h += '<div class="jcard" style="border-left-color:#1d4ed8">';
+    h += '<div style="display:flex;align-items:center;gap:10px">';
+    h += '<div style="width:42px;height:42px;border-radius:10px;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0">' + t.id.substring(0,2) + '</div>';
+    h += '<div style="flex:1"><div style="font-size:15px;font-weight:800">' + (t.nom || t.id) + '</div>';
+    h += '<div style="font-size:12px;color:#6b7280">' + (t.role || 'Technicien') + '</div></div>';
+    h += '<div style="text-align:right"><div style="font-size:18px;font-weight:800;color:#1d4ed8">' + s.n + '</div>';
+    h += '<div style="font-size:11px;color:#6b7280">OTs - ' + Math.round(s.h / 60) + 'h</div></div></div>';
+    h += '<div style="display:flex;align-items:center;gap:6px;margin-top:8px">';
+    h += '<span class="badge" style="background:' + (stColor === '#16a34a' ? '#dcfce7' : '#fef3c7') + ';color:' + stColor + '">' + stLabel + '</span>';
+    h += '<div style="flex:1"></div>';
+    h += '<button class="btn btn-sm" onclick="editTech(\'' + t.id + '\')">Modifier</button>';
+    h += '<button class="btn btn-sm btn-rd" onclick="deleteTech(\'' + t.id + '\')">Suppr.</button>';
+    h += '</div></div>';
+  }
+  document.getElementById('techList').innerHTML = h || '<div style="text-align:center;padding:40px;color:#6b7280">Aucun technicien</div>';
+}
+
+function showAddTech() {
+  editTechId = null;
+  document.getElementById('tmCode').value = '';
+  document.getElementById('tmNom').value = '';
+  document.getElementById('tmRole').selectedIndex = 0;
+  document.getElementById('tmStatut').selectedIndex = 0;
+  document.getElementById('addTechForm').style.display = 'block';
+  document.getElementById('tmCode').focus();
+}
+function hideAddTech() { document.getElementById('addTechForm').style.display = 'none'; }
+
+function editTech(id) {
+  var t = null;
+  for (var i = 0; i < DB.techniciens.length; i++) { if (DB.techniciens[i].id === id) { t = DB.techniciens[i]; break; } }
+  if (!t) return;
+  editTechId = id;
+  document.getElementById('tmCode').value = t.id;
+  document.getElementById('tmNom').value = t.nom || '';
+  document.getElementById('tmRole').value = t.role || 'Technicien';
+  document.getElementById('tmStatut').value = t.statut || 'Actif';
+  document.getElementById('addTechForm').style.display = 'block';
+}
+
+function saveTech() {
+  var code = document.getElementById('tmCode').value.trim().toUpperCase();
+  var nom = document.getElementById('tmNom').value.trim();
+  if (!code) { toast('Code requis', 'er'); return; }
+  var entry = {id: code, nom: nom || code, role: document.getElementById('tmRole').value, statut: document.getElementById('tmStatut').value};
+  var found = false;
+  for (var i = 0; i < DB.techniciens.length; i++) {
+    if (DB.techniciens[i].id === (editTechId || code)) { DB.techniciens[i] = entry; found = true; break; }
+  }
+  if (!found) DB.techniciens.push(entry);
+  ensureUsers();
+  saveDB(); hideAddTech(); popSelects(); renderTech();
+  toast('Technicien ' + code + ' enregistre', 'ok');
+}
+
+function deleteTech(id) {
+  if (!confirm('Supprimer le technicien ' + id + ' ?')) return;
+  var kept = [];
+  for (var i = 0; i < DB.techniciens.length; i++) {
+    if (DB.techniciens[i].id !== id) kept.push(DB.techniciens[i]);
+  }
+  DB.techniciens = kept;
+  saveDB(); popSelects(); renderTech(); toast('Supprime', 'nfo');
+}
+
+// ===== MOTS DE PASSE =====
+function renderPW() {
+  ensureUsers();
+  var keys = Object.keys(DB.users).sort(function(a, b) { return DB.users[a].role === 'supervisor' ? -1 : 1; });
+  var h = '';
+  for (var i = 0; i < keys.length; i++) {
+    var id = keys[i];
+    var u = DB.users[id];
+    var isSup = u.role === 'supervisor';
+    var badgeCls = isSup ? 'benc' : 'bpv';
+    var badgeLbl = isSup ? 'Superviseur' : 'Technicien';
+    h += '<div style="background:#fff;border-radius:11px;padding:12px 13px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)">';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">';
+    h += '<strong style="font-size:14px">' + id + '</strong>';
+    h += '<span class="badge ' + badgeCls + '">' + badgeLbl + '</span>';
+    h += '<span style="font-size:12px;color:#6b7280;margin-left:auto">' + (u.nom || '') + '</span>';
+    h += '</div>';
+    h += '<div style="display:flex;gap:6px;align-items:center">';
+    h += '<input class="fc" type="text" id="pwNew_' + id.replace(/\W/g, '_') + '" placeholder="Nouveau mot de passe..." style="flex:1">';
+    h += '<button class="btn btn-sm btn-p" onclick="changePW(\'' + id + '\')">OK</button>';
+    h += '<button class="btn btn-sm" onclick="resetPW(\'' + id + '\')">Reset</button>';
+    h += '</div></div>';
+  }
+  document.getElementById('pwList').innerHTML = h;
+}
+
+function changePW(id) {
+  var safeId = id.replace(/\W/g, '_');
+  var inp = document.getElementById('pwNew_' + safeId);
+  if (!inp || inp.value.length < 2) { toast('Minimum 2 caracteres', 'er'); return; }
+  ensureUsers();
+  if (DB.users[id]) {
+    DB.users[id].password = inp.value;
+    saveDB(); inp.value = ''; toast('Mot de passe de ' + id + ' modifie', 'ok');
+  }
+}
+
+function resetPW(id) {
+  if (!confirm('Remettre le mot de passe par defaut pour ' + id + ' ?')) return;
+  ensureUsers();
+  if (DB.users[id]) {
+    DB.users[id].password = (id === 'SUPERVISEUR') ? '1234' : id.toLowerCase();
+    saveDB(); toast(id + ' reinitialise', 'ok');
+  }
+}
+
+// ===== CLOSE PIECES DROPDOWN =====
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#niPSearch') && !e.target.closest('#niPDrop')) {
+    var d = document.getElementById('niPDrop');
+    if (d) d.style.display = 'none';
+  }
+});
+
+// ===== INIT =====
+function initApp() {
+  DB.techniciens = JSON.parse(JSON.stringify(INIT_TECHS));
+  DB.machines = JSON.parse(JSON.stringify(INIT_MACHINES));
+  DB.stock = JSON.parse(JSON.stringify(INIT_STOCK));
+  DB.sse_map = JSON.parse(JSON.stringify(INIT_SSE));
+  ensureUsers();
+
+  dbRef.once('value').then(function(snap) {
+    if (snap.exists()) {
+      var val = snap.val();
+      if (val.journal) { DB.journal = Array.isArray(val.journal) ? val.journal : Object.values(val.journal); }
+      if (val.machines) { DB.machines = Array.isArray(val.machines) ? val.machines : Object.values(val.machines); }
+      if (val.techniciens) { DB.techniciens = Array.isArray(val.techniciens) ? val.techniciens : Object.values(val.techniciens); }
+      if (val.plans) { DB.plans = Array.isArray(val.plans) ? val.plans : Object.values(val.plans); }
+      if (val.stock) { DB.stock = Array.isArray(val.stock) ? val.stock : Object.values(val.stock); }
+      if (val.sse_map) { DB.sse_map = val.sse_map; }
+      if (val.users) { DB.users = val.users; }
+      if (val.mouvements) { DB.mouvements = Array.isArray(val.mouvements) ? val.mouvements : Object.values(val.mouvements); }
+    }
+    // Migrate FINISHED to FINI
+    for (var i = 0; i < DB.journal.length; i++) {
+      if (DB.journal[i].etat === 'FINISHED') DB.journal[i].etat = 'FINI';
+    }
+    ensureUsers();
+    popSelects();
+    updBadges();
+  }).catch(function() {
+    toast('Mode hors ligne', 'nfo');
+    popSelects();
+    updBadges();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initApp();
+});
+</script>
+</body>
+</html>
